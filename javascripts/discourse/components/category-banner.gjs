@@ -125,8 +125,16 @@ export default class DiscourseCategoryBanners extends Component {
 
   @action
   teardownComponent() {
-    document.body.classList.remove("category-header");
     this.category = null;
+
+    // When the outlet re-renders, the new banner is inserted before this one is
+    // destroyed, so only clean up if no other banner has taken over.
+    if (this.categoryBannerPresence.activeBanner !== this) {
+      return;
+    }
+
+    this.categoryBannerPresence.activeBanner = null;
+    document.body.classList.remove("category-header");
     this.categoryBannerPresence.setTo(false);
   }
 
@@ -140,6 +148,7 @@ export default class DiscourseCategoryBanners extends Component {
       this.category = Category.findBySlugPathWithID(
         this.categorySlugPathWithID
       );
+      this.categoryBannerPresence.activeBanner = this;
       this.categoryBannerPresence.setTo(true);
       this.keepDuringLoadingRoute = true;
     } else {

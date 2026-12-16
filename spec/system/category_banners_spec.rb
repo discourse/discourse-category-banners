@@ -24,6 +24,20 @@ RSpec.describe "Category Banners" do
     expect(category_banner).to have_description("this is some description")
   end
 
+  it "keeps the banner visible when the outlet re-renders on navigation" do
+    SiteSetting.top_menu = "latest|top"
+    theme.update_setting(:plugin_outlet, "header-list-container-bottom")
+    theme.save!
+
+    visit(category.url)
+    expect(category_banner).to be_visible
+
+    find(".nav-item_top a").click
+
+    expect(page).to have_current_path(%r{/l/top})
+    expect(category_banner).to be_visible
+  end
+
   context "when `categories` setting has been set" do
     it "displays category banner for category and its subcategory when target is set to `all`" do
       theme.update_setting(:categories, [{ category_id: [category.id], target: "all" }])
